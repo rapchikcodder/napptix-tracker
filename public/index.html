@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Napptix Pitch Tracker 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f5f5f5;color:#1a1a1a}
+:root{--color-text-primary:#1a1a1a;--color-text-secondary:#555;--color-text-tertiary:#888;--color-background-primary:#fff;--color-background-secondary:#f0f0f0;--color-border-primary:#ccc;--color-border-secondary:#ddd;--color-border-tertiary:#e8e8e8;--border-radius-md:8px;--border-radius-lg:12px;--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:1rem}
+.top-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.25rem}
+.page-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:13px;color:var(--color-text-tertiary);margin-top:2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 14px;text-align:center}
+.stat-n{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-l{font-size:11px;color:var(--color-text-tertiary);margin-top:1px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.fb{font-size:12px;padding:4px 12px;border-radius:16px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer}
+.fb.on{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-color:var(--color-border-primary)}
+.section-lbl{font-size:11px;font-weight:500;letter-spacing:.08em;color:var(--color-text-tertiary);text-transform:uppercase;margin:1.25rem 0 .6rem;padding-left:2px}
+.item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:8px;overflow:hidden;transition:border-color .15s}
+.item:hover{border-color:var(--color-border-secondary)}
+.item.done{opacity:.65}
+.item-head{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.cb{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--color-border-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;cursor:pointer}
+.cb.checked{background:#1D9E75;border-color:#1D9E75}
+.cb svg{display:none}
+.cb.checked svg{display:block}
+.brand-info{flex:1;min-width:0}
+.brand-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.brand-sub{font-size:12px;color:var(--color-text-tertiary);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right-side{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chevron{font-size:10px;color:var(--color-text-tertiary);transition:transform .2s;user-select:none}
+.chevron.open{transform:rotate(180deg)}
+.item-body{display:none;padding:0 16px 14px;border-top:0.5px solid var(--color-border-tertiary)}
+.item-body.open{display:block}
+.body-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:560px){.body-grid{grid-template-columns:1fr}}
+.field-label{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:3px}
+.field-val{font-size:12px;color:var(--color-text-secondary);line-height:1.55}
+.field-val.hl{color:var(--color-text-primary);font-weight:500}
+.full-row{grid-column:1/-1}
+.stage-row{margin-top:12px}
+.stage-label{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:6px}
+.stages{display:flex;gap:4px;flex-wrap:wrap}
+.stage-btn{font-size:11px;padding:4px 10px;border-radius:12px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s;white-space:nowrap}
+.s-new.active-stage{background:#E6F1FB;color:#185FA5;border-color:#185FA5;font-weight:500}
+.s-contact.active-stage{background:#FAEEDA;color:#854F0B;border-color:#EF9F27;font-weight:500}
+.s-pitched.active-stage{background:#EEEDFE;color:#3C3489;border-color:#534AB7;font-weight:500}
+.s-creative.active-stage{background:#FAECE7;color:#714020;border-color:#D85A30;font-weight:500}
+.s-followup.active-stage{background:#FBE8F0;color:#72243E;border-color:#D4537E;font-weight:500}
+.s-deal.active-stage{background:#E1F5EE;color:#0F6E56;border-color:#1D9E75;font-weight:500}
+.s-lost.active-stage{background:#FCEBEB;color:#A32D2D;border-color:#E24B4A;font-weight:500}
+.notes-row{margin-top:10px}
+.notes-inp{width:100%;font-size:12px;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);resize:vertical;min-height:56px;font-family:var(--font-sans)}
+.notes-inp::placeholder{color:var(--color-text-tertiary)}
+.notes-inp:focus{outline:none;border-color:var(--color-border-primary)}
+.save-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+.save-btn{font-size:12px;padding:5px 14px;border-radius:var(--border-radius-md);background:transparent;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);cursor:pointer}
+.save-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.saved-msg{font-size:11px;color:#1D9E75;opacity:0;transition:opacity .3s}
+.prob-bar-wrap{background:var(--color-background-secondary);border-radius:4px;height:4px;margin-top:6px;overflow:hidden}
+.prob-bar{height:4px;border-radius:4px}
+.stage-pill{font-size:11px;padding:2px 9px;border-radius:10px;white-space:nowrap;font-weight:500}
+.loading{text-align:center;padding:3rem;color:var(--color-text-tertiary);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div>
+      <div class="page-title">Napptix Pitch Tracker 2026</div>
+      <div class="page-sub">18 brands &middot; Click any brand to expand &middot; Changes sync for everyone</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="s-total">18</div><div class="stat-l">Total</div></div>
+      <div class="stat"><div class="stat-n" id="s-pitched" style="color:#534AB7">0</div><div class="stat-l">Pitched</div></div>
+      <div class="stat"><div class="stat-n" id="s-creative" style="color:#D85A30">0</div><div class="stat-l">Creative Made</div></div>
+      <div class="stat"><div class="stat-n" id="s-deal" style="color:#1D9E75">0</div><div class="stat-l">Deals</div></div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="fb on" data-f="all" onclick="applyFilter(this)">All (18)</button>
+    <button class="fb" data-f="auto" onclick="applyFilter(this)">Automotive</button>
+    <button class="fb" data-f="tech" onclick="applyFilter(this)">Tech &amp; devices</button>
+    <button class="fb" data-f="fmcg" onclick="applyFilter(this)">FMCG &amp; lifestyle</button>
+    <button class="fb" data-f="mena" onclick="applyFilter(this)">MENA</button>
+    <button class="fb" data-f="now" onclick="applyFilter(this)">Launching now</button>
+    <button class="fb" data-f="creative" onclick="applyFilter(this)">Creative made</button>
+    <button class="fb" data-f="pending" onclick="applyFilter(this)">Not contacted yet</button>
+  </div>
+
+  <div id="list"><div class="loading">Loading...</div></div>
+</div>
+
+<script>
+const BRANDS=[
+  {id:"renault",brand:"Renault Duster",sector:"auto",region:"india",timing:"now",prob:88,
+   contact:"Francisco Hidalgo, VP Sales & Marketing \u2013 Renault India",
+   product:"Launched March 17 at \u20b910.49L. Deliveries April 2026. Hybrid variant coming Diwali 2026.",
+   why:"VP explicitly called out AR & interactive digital as priority. Full brand \u2018Rethink\u2019 phase. No gaming interactive agency \u2014 only OMD (media) + Law & Kenneth (creative).",
+   gap:"Zero in-game interactive experience. RE Classic 350 demo is living proof. Show it, close it.",
+   pitch:"Walk in with the Royal Enfield interactive on a laptop. Their VP already said interactive tech is a priority \u2014 you\u2019re not selling, you\u2019re delivering what they asked for."},
+  {id:"mg",brand:"MG Majestor",sector:"auto",region:"india",timing:"now",prob:82,
+   contact:"Gaurav Gupta, CCO \u2013 JSW MG Motor India",
+   product:"Launched Feb 12. \u20b940\u201345L full-size SUV. Deliveries from May 2026.",
+   why:"JSW MG is a new entity actively rebranding. No dedicated gaming ad agency. Premium price = premium immersive demo is the pitch.",
+   gap:"No interactive showroom experience. 3D configurator-style game ad = exact gap.",
+   pitch:"Position it as a virtual showroom for premium buyers who won\u2019t walk into a dealership until they\u2019re convinced."},
+  {id:"boat",brand:"boAt Lifestyle",sector:"tech",region:"india",timing:"now",prob:85,
+   contact:"Aman Gupta, Co-Founder & CMO \u2013 boAt",
+   product:"Gaming audio expansion \u2014 Rockerz, Immortal series. New gaming headsets launching through 2026.",
+   why:"boAt targets gamers but NEVER built an in-game interactive product experience. No dedicated gaming interactive agency.",
+   gap:"boAt does influencer marketing, not in-game interactives. Completely additive.",
+   pitch:"\u2018You spend crores bringing gamers to your brand off-platform. We bring your brand to gamers on-platform.\u2019"},
+  {id:"dew",brand:"Mountain Dew India",sector:"fmcg",region:"india",timing:"now",prob:80,
+   contact:"Marketing Director \u2013 Mountain Dew India / PepsiCo India",
+   product:"\u2018Do the Dew\u2019 gaming campaign active. IPL 2026 esports integration planned.",
+   why:"Mountain Dew is a gaming-positioned brand in India but NEVER built a custom in-game interactive. Event sponsor, not experience creator.",
+   gap:"Event sponsorships \u2260 interactive in-game ads. Massive white space.",
+   pitch:"\u2018You own the gaming positioning. We help you own the gaming experience.\u2019"},
+  {id:"lenskart",brand:"Lenskart (BLU Gaming)",sector:"fmcg",region:"india",timing:"now",prob:79,
+   contact:"Peyush Bansal, CEO \u2013 Lenskart (LinkedIn / direct)",
+   product:"Lenskart BLU gaming glasses expansion 2026. Aggressive D2C digital spend.",
+   why:"D2C = fast decisions = fast deal cycle. BLU gaming glasses audience IS gamers. No in-game agency.",
+   gap:"Nobody has done in-game eyewear ads in India. Category first = PR value for both brands.",
+   pitch:"\u2018Category first \u2014 no eyewear brand has ever advertised inside a game in India. You could own that moment.\u2019"},
+  {id:"noise",brand:"Noise India",sector:"tech",region:"india",timing:"now",prob:76,
+   contact:"Gaurav Khatri, Co-Founder \u2013 Noise (LinkedIn)",
+   product:"Noise Gaming lineup \u2014 NoiseFit Arena, gaming earbuds, active wearables 2026.",
+   why:"Noise is boAt\u2019s closest rival targeting gamers. No gaming interactive agency. D2C = faster decisions.",
+   gap:"No custom in-game product experience. Gaming accessories = natural in-game product placement.",
+   pitch:"If boAt is in the conversation, Noise NEEDS to be too. Use competitive tension as the hook."},
+  {id:"kia",brand:"Kia Seltos 2026",sector:"auto",region:"india",timing:"now",prob:78,
+   contact:"Atul Sood, SVP Sales & Marketing \u2013 Kia India",
+   product:"Gen 2 launched Jan 2026. Record Feb sales. Triple screen, Bose, ADAS. Kia\u2019s hero product.",
+   why:"Kia loves digital innovation (Meerkat campaign). dentsu handles regular digital \u2014 NO in-game interactive ever built.",
+   gap:"No immersive configurator. Seltos\u2019 triple-screen tech story is made for game-format demo.",
+   pitch:"Show Meerkat history, show RE demo, connect the dots. Kia will get it immediately."},
+  {id:"skoda",brand:"Skoda Kushaq Facelift",sector:"auto",region:"india",timing:"now",prob:75,
+   contact:"Petr Janeba, Brand Director \u2013 Skoda Auto India",
+   product:"Launched March 2026 at \u20b910.69L. 4 new Skoda models confirmed for India in 2026.",
+   why:"Skoda targets young enthusiast buyers \u2014 core gaming audience. VW Group India has no gaming interactive.",
+   gap:"Skoda India does zero gaming advertising. Complete white canvas.",
+   pitch:"Multi-model opportunity \u2014 pitch Kushaq now, lock in Superb and Kylaq next."},
+  {id:"redbull",brand:"Red Bull India",sector:"fmcg",region:"india",timing:"now",prob:72,
+   contact:"Red Bull India Marketing Team \u2013 via Mumbai office",
+   product:"Red Bull Esports active in India. Gaming content ongoing.",
+   why:"Red Bull manages marketing in-house. No in-game interactive agency. #1 esports brand globally but no in-game interactive in India.",
+   gap:"Events and content \u2260 interactive in-game branded experiences.",
+   pitch:"\u2018You\u2019ve won esports globally. In India, gamers still see you as an event brand. Let\u2019s fix that.\u2019"},
+  {id:"oneplus",brand:"OnePlus India",sector:"tech",region:"india",timing:"now",prob:74,
+   contact:"Navnit Nakra, CEO \u2013 OnePlus India",
+   product:"OnePlus 13 active. Gaming Nord CE5 upcoming. Creator Program year-round.",
+   why:"OnePlus relies on content creators NOT in-game interactive. Gaming phone lineup = perfect for in-game spec demos.",
+   gap:"In-game product demo format completely new for OnePlus India.",
+   pitch:"\u2018Your creators talk about your gaming specs. Imagine a gamer experiencing your specs inside a game.\u2019"},
+  {id:"mahindra",brand:"Mahindra XUV 7XO",sector:"auto",region:"india",timing:"now",prob:72,
+   contact:"Veejay Ram Nakra, CMO \u2013 Mahindra Automotive",
+   product:"Launched Jan 2026. 12-month waiting period. XUV 3XO EV, Bolero 2026, Thar Roxx all in market.",
+   why:"India\u2019s hottest auto brand right now. Madison handles media but NO gaming interactive creative ever.",
+   gap:"No interactive gaming ad for any Mahindra launch. Adventure DNA = game-ready.",
+   pitch:"\u2018Your Thar and XUV own the adventure positioning. Gamers are adventurers. We put your vehicles in their world.\u2019"},
+  {id:"realme",brand:"Realme India",sector:"tech",region:"india",timing:"q2",prob:71,
+   contact:"Marketing Head \u2013 Realme India (LinkedIn outreach)",
+   product:"GT 7 series launching Q2 2026. Gaming phone focus. Tier 2/3 audience.",
+   why:"Realme\u2019s core audience is India\u2019s biggest mobile gaming segment. W+K handles brand \u2014 NOT in-game interactive.",
+   gap:"No in-game product experience ever. GT 7 gaming spec story = natural in-game content.",
+   pitch:"\u2018Tier 2/3 India is your market. It\u2019s also India\u2019s fastest growing gaming market.\u2019"},
+  {id:"stc",brand:"STC / stc play",sector:"tech",region:"mena",timing:"now",prob:83,
+   contact:"CEO / Commercial Head \u2013 stc play, Riyadh, Saudi Arabia",
+   product:"stc play \u2014 esports, cloud gaming, content platform. Expanding across GCC in 2026.",
+   why:"stc play IS a gaming company. They need in-game brand experiences for advertisers. Post-Yazle Napptix = perfect MENA fit.",
+   gap:"No gaming interactive ad product for advertisers on their platform. Napptix can be their ad tech partner.",
+   pitch:"Don\u2019t pitch as a vendor \u2014 pitch as a platform partner. \u2018We power the in-game ad layer for your advertiser clients.\u2019"},
+  {id:"noon",brand:"Noon.com",sector:"fmcg",region:"mena",timing:"now",prob:70,
+   contact:"CMO / Marketing Head \u2013 Noon.com, Dubai",
+   product:"MENA\u2019s largest e-commerce. 2026 campaigns around fashion, electronics, gaming peripherals.",
+   why:"Noon targets young GCC shoppers \u2014 same gaming audience. No in-game interactive experience.",
+   gap:"Noon runs standard display and social \u2014 never an interactive in-game experience.",
+   pitch:"\u2018You sell gaming gear. Your buyer is a gamer. Meet them where they already are.\u2019"},
+  {id:"careem",brand:"Careem / Uber MENA",sector:"tech",region:"mena",timing:"now",prob:67,
+   contact:"CMO \u2013 Careem, Dubai (via MENA network)",
+   product:"Careem super-app push across GCC. Ride, food, grocery. Active digital campaigns 2026.",
+   why:"CMO team is highly experimental. Uber used \u2018Journey Takeover\u2019 interactive ads. In-game version = natural next step.",
+   gap:"In-game interactive completely new channel for Careem.",
+   pitch:"\u2018Uber cracked the in-ride interactive ad. Careem can own the in-game interactive ad. First in MENA.\u2019"},
+  {id:"tata",brand:"Tata Sierra EV",sector:"auto",region:"india",timing:"q2",prob:70,
+   contact:"Vivek Srivatsa, CMO \u2013 Tata Passenger Electric Mobility",
+   product:"Expected Q2 2026 at ~\u20b915L. Iconic Sierra nameplate revival as full EV.",
+   why:"Tata does occasional programmatic but NEVER built a custom interactive product experience. Sierra is a hero launch.",
+   gap:"No custom interactive. Sierra\u2019s rugged-meets-electric story = cinematic, game-perfect.",
+   pitch:"\u2018Sierra was a legend. This is its second chapter. Give it a launch that matches the legend.\u2019"},
+  {id:"nissan",brand:"Nissan Tekton",sector:"auto",region:"india",timing:"q2",prob:68,
+   contact:"Rakesh Srivastava, MD \u2013 Nissan Motor India",
+   product:"New C-SUV confirmed June 2026. Nissan\u2019s big India comeback. Full product rebuild.",
+   why:"Shares OMD with Renault for media. NO digital innovation history in India \u2014 starting fresh.",
+   gap:"Nissan India has never done in-game advertising. Complete clean slate.",
+   pitch:"\u2018You\u2019re rebuilding Nissan in India. Start with something no auto brand has fully cracked \u2014 gaming.\u2019"},
+  {id:"vw",brand:"Volkswagen Tera",sector:"auto",region:"india",timing:"q3",prob:65,
+   contact:"Ashish Gupta, Brand Director \u2013 Volkswagen Passenger Cars India",
+   product:"New sub-4m SUV at ~\u20b98L. VW\u2019s most affordable model ever. Expected H2 2026.",
+   why:"VW India (PHI Media handles media) has no gaming interactive. Tera targets exactly the gaming-age first buyer.",
+   gap:"Zero gaming presence. VW Tera\u2019s entry-level urban buyer IS the mobile gamer.",
+   pitch:"\u2018The Tera buyer is 25, urban, plays mobile games, and has never owned a car. Meet them before your competition does.\u2019"}
+];
+
+const STAGES=["New","Contacted","Pitched","Creative Made","Follow-up","Deal \ud83c\udf89","Lost"];
+const SCLS=["s-new","s-contact","s-pitched","s-creative","s-followup","s-deal","s-lost"];
+
+let state={};
+
+async function loadState(){
+  try{
+    const res=await fetch('/api/state');
+    if(res.ok) state=await res.json();
+  }catch(e){console.error('Failed to load state',e);}
+  renderList();
+}
+
+function gs(id){return state[id]||(state[id]={done:false,stage:"New",notes:""});}
+
+function sv(id){
+  const s=gs(id);
+  fetch('/api/state/'+encodeURIComponent(id),{
+    method:'PUT',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(s)
+  }).catch(e=>console.error('Failed to save',e));
+}
+
+function pc(p){return p>=80?"#1D9E75":p>=70?"#378ADD":"#BA7517";}
+function tc(t){return t==="now"?"#D85A30":t==="q2"?"#1D9E75":"#378ADD";}
+function tl(t){return t==="now"?"Launching now":t==="q2"?"Q2 2026":"Q3\u2013Q4 2026";}
+
+function stageColor(s){
+  const m={"New":"#185FA5","Contacted":"#854F0B","Pitched":"#3C3489","Creative Made":"#714020","Follow-up":"#72243E","Deal \ud83c\udf89":"#0F6E56","Lost":"#A32D2D"};
+  return m[s]||"#888";
+}
+function stageBg(s){
+  const m={"New":"#E6F1FB","Contacted":"#FAEEDA","Pitched":"#EEEDFE","Creative Made":"#FAECE7","Follow-up":"#FBE8F0","Deal \ud83c\udf89":"#E1F5EE","Lost":"#FCEBEB"};
+  return m[s]||"#eee";
+}
+
+function updateStats(){
+  document.getElementById("s-total").textContent=BRANDS.length;
+  document.getElementById("s-pitched").textContent=BRANDS.filter(b=>["Pitched","Creative Made","Follow-up","Deal \ud83c\udf89"].includes(gs(b.id).stage)).length;
+  document.getElementById("s-creative").textContent=BRANDS.filter(b=>["Creative Made","Follow-up","Deal \ud83c\udf89"].includes(gs(b.id).stage)).length;
+  document.getElementById("s-deal").textContent=BRANDS.filter(b=>gs(b.id).stage==="Deal \ud83c\udf89").length;
+}
+
+let cur="all";
+function applyFilter(btn){
+  document.querySelectorAll(".fb").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  cur=btn.dataset.f;
+  renderList();
+}
+
+function getFiltered(){
+  const f=cur;
+  if(f==="all")return BRANDS;
+  if(f==="mena")return BRANDS.filter(b=>b.region==="mena");
+  if(f==="now")return BRANDS.filter(b=>b.timing==="now");
+  if(f==="pending")return BRANDS.filter(b=>gs(b.id).stage==="New");
+  if(f==="creative")return BRANDS.filter(b=>gs(b.id).stage==="Creative Made");
+  if(f==="auto")return BRANDS.filter(b=>b.sector==="auto"&&b.region==="india");
+  if(f==="tech")return BRANDS.filter(b=>b.sector==="tech"&&b.region==="india");
+  if(f==="fmcg")return BRANDS.filter(b=>b.sector==="fmcg"&&b.region==="india");
+  return BRANDS;
+}
+
+function renderList(){
+  const brands=getFiltered();
+  const india=brands.filter(b=>b.region==="india");
+  const mena=brands.filter(b=>b.region==="mena");
+  let html="";
+  if(india.length){
+    if(cur==="all"||cur==="mena")html+='<div class="section-lbl">India</div>';
+    india.forEach(b=>html+=mkCard(b));
+  }
+  if(mena.length){
+    html+='<div class="section-lbl">MENA \u2014 post-Yazle targets</div>';
+    mena.forEach(b=>html+=mkCard(b));
+  }
+  if(!html)html='<div style="text-align:center;color:var(--color-text-tertiary);font-size:14px;padding:2rem">No brands match this filter.</div>';
+  document.getElementById("list").innerHTML=html;
+  updateStats();
+}
+
+function esc(s){return s.replace(/'/g,"\\'");}
+
+function mkCard(b){
+  const s=gs(b.id);
+  const stagesBtns=STAGES.map(function(st,i){
+    return '<button class="stage-btn '+SCLS[i]+(s.stage===st?' active-stage':'')+'" onclick="setStage(\''+esc(b.id)+'\',\''+esc(st)+'\',this)">'+st+'</button>';
+  }).join("");
+  return '<div class="item'+(s.done?' done':'')+'" id="item-'+b.id+'">'
+    +'<div class="item-head" onclick="toggle(\''+b.id+'\')">'
+      +'<div class="cb'+(s.done?' checked':'')+'" id="cb-'+b.id+'" onclick="toggleDone(event,\''+b.id+'\')">'
+        +'<svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      +'</div>'
+      +'<div class="brand-info">'
+        +'<div class="brand-name">'+b.brand+'</div>'
+        +'<div class="brand-sub">'+b.contact+'</div>'
+      +'</div>'
+      +'<div class="right-side">'
+        +'<div style="text-align:right">'
+          +'<div style="font-size:11px;font-weight:500;color:'+tc(b.timing)+'">'+tl(b.timing)+'</div>'
+          +'<span class="stage-pill" style="background:'+stageBg(s.stage)+';color:'+stageColor(s.stage)+';margin-top:3px;display:inline-block">'+s.stage+'</span>'
+        +'</div>'
+        +'<div class="chevron" id="chev-'+b.id+'">\u25bc</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="item-body" id="body-'+b.id+'">'
+      +'<div class="body-grid">'
+        +'<div><div class="field-label">Product / Launch</div><div class="field-val">'+b.product+'</div></div>'
+        +'<div><div class="field-label">Contact person</div><div class="field-val hl">'+b.contact+'</div></div>'
+        +'<div class="full-row"><div class="field-label">Why they\u2019ll convert</div><div class="field-val">'+b.why+'</div></div>'
+        +'<div><div class="field-label">Gap Napptix fills</div><div class="field-val">'+b.gap+'</div></div>'
+        +'<div><div class="field-label">Pitch angle</div><div class="field-val">'+b.pitch+'</div></div>'
+        +'<div class="full-row"><div class="field-label">Deal probability \u2014 '+b.prob+'%</div><div class="prob-bar-wrap"><div class="prob-bar" style="width:'+b.prob+'%;background:'+pc(b.prob)+'"></div></div></div>'
+      +'</div>'
+      +'<div class="stage-row">'
+        +'<div class="stage-label">Pipeline stage</div>'
+        +'<div class="stages" id="stages-'+b.id+'">'+stagesBtns+'</div>'
+      +'</div>'
+      +'<div class="notes-row">'
+        +'<div class="field-label" style="margin-bottom:5px">Notes & updates</div>'
+        +'<textarea class="notes-inp" id="notes-'+b.id+'" placeholder="Date contacted \u00b7 Who responded \u00b7 What they said \u00b7 Follow-up date \u00b7 Creative link..." rows="3">'+(s.notes||'')+'</textarea>'
+        +'<div class="save-row">'
+          +'<button class="save-btn" onclick="saveNotes(\''+b.id+'\')">Save notes</button>'
+          +'<span class="saved-msg" id="saved-'+b.id+'">Saved \u2713</span>'
+        +'</div>'
+      +'</div>'
+    +'</div>'
+  +'</div>';
+}
+
+function toggle(id){
+  document.getElementById("body-"+id).classList.toggle("open");
+  document.getElementById("chev-"+id).classList.toggle("open");
+}
+
+function toggleDone(e,id){
+  e.stopPropagation();
+  const s=gs(id);s.done=!s.done;sv(id);
+  document.getElementById("cb-"+id).classList.toggle("checked",s.done);
+  document.getElementById("item-"+id).classList.toggle("done",s.done);
+  updateStats();
+}
+
+function setStage(id,st,btn){
+  const s=gs(id);s.stage=st;sv(id);
+  const container=document.getElementById("stages-"+id);
+  container.querySelectorAll(".stage-btn").forEach(function(b,i){
+    SCLS.forEach(function(c){b.classList.remove(c);});
+    b.classList.add(SCLS[i]);
+    b.classList.toggle("active-stage",b.textContent===st);
+  });
+  const pill=btn.closest(".item").querySelector(".stage-pill");
+  if(pill){pill.style.background=stageBg(st);pill.style.color=stageColor(st);pill.textContent=st;}
+  updateStats();
+  if(cur==="creative"||cur==="pending")renderList();
+}
+
+function saveNotes(id){
+  const s=gs(id);s.notes=document.getElementById("notes-"+id).value;sv(id);
+  const msg=document.getElementById("saved-"+id);
+  msg.style.opacity=1;setTimeout(function(){msg.style.opacity=0;},1800);
+}
+
+loadState();
+</script>
+</body>
+</html>

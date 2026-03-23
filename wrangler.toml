@@ -1,0 +1,11 @@
+name = "napptix-tracker"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "napptix-db"
+database_id = "520207fc-73d7-4872-80b1-1a62f69c71e5"

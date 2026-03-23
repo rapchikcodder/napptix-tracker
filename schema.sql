@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS brand_state (
+  id TEXT PRIMARY KEY,
+  done INTEGER DEFAULT 0,
+  stage TEXT DEFAULT 'New',
+  notes TEXT DEFAULT ''
+);
